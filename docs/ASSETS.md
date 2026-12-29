@@ -28,19 +28,17 @@ Sprites are data rather than image files for two reasons:
 
 ## Installed art in this working copy
 
-The current `docs/demo/*.png` files were regenerated from this installed-art build. They are
-documentation in the source tree, not runtime assets in the downloadable extension bundle.
+The current `docs/demo/*.png` files were taken from a clean checkout with nothing installed, so
+they show only the original art and match the downloadable release.
 
 The game reads sprite sheets, item icons and backdrops out of **`public/Sprites/`**, which is
-**gitignored**. This working copy currently contains 421 files there. `pnpm build` copies them into
+**gitignored**. If you put files there, `pnpm build` copies them into
 the local bundle and the application now uses them consistently across Scene, Title, Acts, the
-dashboard, inventory, achievements, launcher and locally assembled landing page.
+dashboard, inventory, achievements, and launcher. The landing page always uses the original art.
 
-Their source and licence are not recorded in this repository. They therefore must be treated as
-**local-only and not cleared for redistribution** until the owner supplies provenance. The newly
-generated screenshots can also contain pixels from this pack, so those screenshots must not be
-published under an MIT/original-art claim without the same review. A screenshot of copyrighted
-art is still redistribution.
+Anything placed there is **local-only and not cleared for redistribution** unless its licence says
+otherwise. A screenshot of copyrighted art is still redistribution, so only commit `docs/demo/`
+pictures taken with this folder empty or with `SHOTS_ART=procedural pnpm shots`.
 
 A fresh clone still has none of these files and falls back completely. To audit that path, run
 `SHOTS_ART=procedural pnpm shots`.

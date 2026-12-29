@@ -1,6 +1,6 @@
 # Feature and publication audit
 
-Audited against the working tree on 2026-08-08. “Implemented” here means a user-facing
+Audited against the working tree on 2026-12-29. “Implemented” here means a user-facing
 route reaches the behavior; a pure function and a passing unit test do not count as a shipped
 feature by themselves.
 
@@ -10,11 +10,9 @@ feature by themselves.
 |---|---|---|
 | Source repository | **Published** | The public `main` branch contains the UI and sprite-seam revamp merged in PR #1. |
 | GitHub release | **Published** | `v0.0.2` contains the redesigned extension built from a clean checkout. Like all public bundles, it uses the complete fallback renderer because the raw sprite pack is not tracked. |
-| Landing page | **Published** | GitHub Pages is assembled from the refreshed site and committed production screenshots. |
-| Chrome Web Store | **Not published** | No store listing was found and M9 still names the store listing as unfinished. Installation is by release ZIP or “Load unpacked.” |
-| Public sprite pack | **Not in the public release** | The 421 files currently under `public/Sprites/` are copied into a local production build, but the folder is gitignored and absent from the public repository/release. Their provenance must be resolved before publishing them. |
-| This UI/sprite revamp | **Published** | The implementation is on `main`, documented by the refreshed site/README, and packaged in `v0.0.2`. Installed public art remains local-only. |
-| Logo, guided setup, and account-wall update | **Not published yet** | Implemented and verified in this working tree; it still needs a deliberate commit/release before users receive it. |
+| Landing page | **Published** | GitHub Pages, assembled from `site/`, the committed screenshots and the built extension, which runs there as the live demo. |
+| Chrome Web Store | **Not published** | Installation is by release ZIP or "Load unpacked." |
+| `v0.0.3` | **Not released yet** | Guided setup, account assistance, and model calls through the background worker are on `main` but not in `v0.0.2`. |
 
 ## User-facing feature matrix
 
@@ -51,7 +49,7 @@ feature by themselves.
 | Game | Standalone level-up fanfare | **Not implemented** | The README says it is switched off in Act V, but there is no runtime fanfare system to switch on in earlier acts. |
 | Game | Rally timing bonus | **Math only** | Multipliers are tested and repository methods accept a rally grade, but no interaction produces or passes one. |
 | Game | Idle return trickle/bonus | **Math only** | `idleTrickle` and trailing-week DP exist, but no runtime reads time-away state or records an idle deed. |
-| Game art | Actors, encounters, bosses, items, swords, and act backgrounds from `public/Sprites/` | **Implemented locally** | The build copies all 421 files and the runtime decodes them. This revamp also routes Title, Acts, Scene, both dashboards, and the launcher through public art seams. Public release status is separate above. |
+| Game art | Local art from `public/Sprites/` | **Implemented locally** | The runtime uses files placed there and falls back per file. None ship in the release. |
 | Game art | Procedural fallback with no installed art | **Implemented** | Built-in 32×32 sprites and deterministic act painter remain the decode/missing-file fallback. |
 | Data | Local-first profile, answers, scans, letters, applications, runs, and deeds | **Implemented** | Dexie owns application data; the background worker mediates content-script access. |
 | Secrets | API key and sign-in details outside IndexedDB | **Implemented** | Both use `chrome.storage.local`; Settings can erase saved sign-in details. They are not encrypted at rest. |
@@ -64,5 +62,4 @@ feature by themselves.
    letter) only after explicit review.
 2. Add multi-step continuation and an answer-memory editor before exposing auto-submit controls.
 3. Implement `.clankdb` backup/restore and validate schema/version migrations.
-4. Resolve provenance and redistribution rights for `public/Sprites/` before adding those files to
-   a public release or Chrome Web Store submission.
+4. Publish to the Chrome Web Store.
