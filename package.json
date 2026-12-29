@@ -1,6 +1,6 @@
 {
   "name": "clanker-tracker",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Chrome extension: resume parsing, ATS scanning, one-click application autofill, grounded cover letters, and an application tracker wrapped in an idle RPG.",
   "main": "index.js",
   "scripts": {
@@ -17,7 +17,8 @@
     "shots": "node scripts/shoot.mjs",
     "art": "node scripts/art.mjs",
     "backdrops": "node scripts/render-backdrops.mjs",
-    "site": "node scripts/site.mjs"
+    "site": "node scripts/site.mjs",
+    "check:site": "node scripts/check-site.mjs .output/site /clanker.tracker/ '#run'"
   },
   "keywords": [],
   "author": "",

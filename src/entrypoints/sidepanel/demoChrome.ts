@@ -8,8 +8,9 @@
  * with one. Under this shim every screen runs its actual code path — the same
  * Dexie database, the same resolver, the same components.
  *
- * It is loaded only from the `#/demo` route, so it is a separate chunk and
- * never reaches a user's browser. Everything it answers is a fixture; nothing
+ * It is loaded only from the `#/demo` route, so it is a separate chunk that the
+ * installed extension never loads. The landing page runs the same route as its
+ * live demo. Everything it answers is a fixture; nothing
  * here changes how the extension behaves when `chrome` is genuinely present.
  */
 
@@ -51,8 +52,11 @@ const POSTING = {
 /** What the content script would have reported about the page above. */
 const PROBE = { ats: 'greenhouse', fieldCount: 24, requiredCount: 11 };
 
-/** What a clean run on it looks like: everything free, two left for the user. */
-const FILL = { ok: true, filled: 22, skipped: 2, llmCalls: 0 };
+/** There is no job page behind the demo, so Fill says so instead of pretending. */
+const FILL = {
+  ok: false,
+  error: 'This demo has no application page to fill. Install the extension and press Fill on a real one.',
+};
 
 const TAB = { id: 1, url: POSTING.url, active: true, title: `${POSTING.title} · Hexweave` };
 
@@ -113,7 +117,8 @@ export function installDemoChrome(): void {
   (globalThis as { chrome?: unknown }).chrome = {
     runtime: {
       lastError: undefined,
-      getURL: (path: string) => path,
+      // Another screen opened from the demo has to be the demo too.
+      getURL: (path: string) => (path.endsWith('.html') ? `${path}#/demo` : path),
       sendMessage: (...args: unknown[]) => callbackOf(args)?.({ ok: true, data: null }),
       onMessage: { addListener: () => {}, removeListener: () => {} },
     },

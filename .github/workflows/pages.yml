@@ -11,8 +11,8 @@ on:
       - 'scripts/site.mjs'
       - 'scripts/render-backdrops.mjs'
       - 'scripts/render-sprites.mjs'
-      - 'src/lib/game/backdrop.ts'
-      - 'src/lib/game/sprites.ts'
+      - 'src/**'
+      - 'wxt.config.ts'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -54,6 +54,8 @@ jobs:
       # `pnpm shots` regenerates them locally.
       - run: pnpm backdrops
       - run: pnpm sprites
+      # The live demo on the page is the extension itself.
+      - run: pnpm build
       - run: pnpm site
 
       - name: Publish to gh-pages

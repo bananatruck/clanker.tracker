@@ -41,6 +41,11 @@ jobs:
       # have shipped an unloadable one failed at "Load unpacked", not here.
       - run: pnpm check:bundle
 
+      # The site's privacy page is a list of claims. This opens every page in
+      # Chrome and fails on a host, cookie or storage key it does not mention.
+      - run: pnpm site
+      - run: pnpm check:site
+
       # Printed into the log, not asserted on: on a clean checkout every part
       # should report as drawn, and seeing that in the run is how the claim
       # stays visible. The step below is what actually enforces it.

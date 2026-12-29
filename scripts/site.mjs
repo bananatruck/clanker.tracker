@@ -5,9 +5,8 @@
  *   pnpm site --serve # build it and open a local server on :8732
  *
  * The page itself is one HTML file and one stylesheet with no build step, so
- * "assemble" means copy `site/`, copy generated images out of `docs/`, and put
- * installed `public/Sprites/` files in front of their generated fallbacks when
- * they exist. This is the same asset policy as the extension itself.
+ * "assemble" means copy `site/`, copy generated images out of `docs/`, and copy
+ * the built extension into `demo/` so visitors can run it. Needs `pnpm build`.
  *
  * The deploy workflow runs this and publishes the result. Nothing in CI knows
  * anything this script does not, which is the point: if the page is broken in
@@ -18,6 +17,7 @@ import {
   createReadStream,
   existsSync,
   mkdirSync,
+  readFileSync,
   readdirSync,
   rmSync,
   statSync,
@@ -36,6 +36,7 @@ const ASSETS = [
   ['docs/demo', 'assets/demo'],
   ['docs/backdrops', 'assets/backdrops'],
   ['docs/sprites', 'assets/sprites'],
+  ['.output/chrome-mv3', null],
 ];
 
 const missing = ASSETS.map(([from]) => from).filter((from) => !existsSync(join(ROOT, from)));
@@ -51,45 +52,44 @@ mkdirSync(OUT, { recursive: true });
 
 cpSync(join(ROOT, 'site'), OUT, { recursive: true });
 for (const [from, to] of ASSETS) {
+  if (!to) continue; // copied into demo/ below
   cpSync(join(ROOT, from), join(OUT, to), { recursive: true });
 }
 
-/**
- * Landing-page art follows the runtime seam as well. A public/ file wins in
- * this working copy; a clean clone and the public CI build use the checked-in
- * procedural equivalent. No HTML path changes between those configurations.
- */
-const uiArt = [
-  ['GalScroll.png', 'khlaude.png', 'parse.png'],
-  ['Astraeas_Abacus.png', 'tower.png', 'scan.png'],
-  ['Magic_Key.png', 'pawn.png', 'fill.png'],
-  ['BottleLetters.png', 'house.png', 'write.png'],
-  ['AdventurersMap1.png', 'rubble.png', 'track.png'],
-  ['GoldCirclet.png', 'datacentre.png', 'crusade.png'],
-];
-
 const uiOut = join(OUT, 'assets/ui');
 mkdirSync(uiOut, { recursive: true });
-for (const [installed, fallback, name] of uiArt) {
-  const publicFile = join(ROOT, 'public/Sprites/items', installed);
-  const fallbackFile = join(ROOT, 'docs/sprites/icons', fallback);
-  cpSync(existsSync(publicFile) ? publicFile : fallbackFile, join(uiOut, name));
-}
-
 // The product crest is identity, not interchangeable scene art. Keep the
 // landing-page favicon in lockstep with the Chrome toolbar and dashboard.
 cpSync(join(ROOT, 'public/icons/icon-32.png'), join(uiOut, 'crest.png'));
 
-const publicBackdrops = {
-  squire: 'backdrop-meadow.png',
-  'knight-errant': 'backdrop-river.png',
-  warlord: 'backdrop-dust.png',
-  devastator: 'backdrop-waste.png',
-  ascendant: 'backdrop-hall.png',
-};
-for (const [tier, file] of Object.entries(publicBackdrops)) {
-  const publicFile = join(ROOT, 'public/Sprites', file);
-  if (existsSync(publicFile)) cpSync(publicFile, join(OUT, 'assets/backdrops', `${tier}.png`));
+/**
+ * The demo is the built extension itself, opened as a page. Its files expect
+ * to live at the root of an extension, so root paths become relative ones, and
+ * a policy blocks every request that leaves this site. Installed art is left
+ * out: the demo shows what the public release contains.
+ */
+const BUILD = join(ROOT, '.output/chrome-mv3');
+const DEMO = join(OUT, 'demo');
+for (const part of ['chunks', 'assets', 'icons']) {
+  cpSync(join(BUILD, part), join(DEMO, part), { recursive: true });
+}
+const POLICY =
+  "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:";
+for (const page of ['sidepanel.html', 'dashboard.html', 'setup.html']) {
+  const html = readFileSync(join(BUILD, page), 'utf8')
+    .replace(/(href|src)="\//g, '$1="')
+    .replace(
+      '<head>',
+      `<head>\n    <meta name="robots" content="noindex">\n    <meta http-equiv="Content-Security-Policy" content="${POLICY}">`,
+    );
+  writeFileSync(join(DEMO, page), html);
+}
+for (const file of readdirSync(join(DEMO, 'chunks'))) {
+  const path = join(DEMO, 'chunks', file);
+  const code = readFileSync(path, 'utf8')
+    .replaceAll('`/assets/', '`assets/')
+    .replace(/return`\/`\+(\w+)/g, 'return new URL($1,document.baseURI).href'); // preload prefix
+  writeFileSync(path, code);
 }
 
 /**
@@ -117,6 +117,9 @@ if (process.argv.includes('--serve')) {
     '.png': 'image/png',
     '.webp': 'image/webp',
     '.svg': 'image/svg+xml',
+    '.js': 'text/javascript',
+    '.mjs': 'text/javascript',
+    '.woff2': 'font/woff2',
   };
 
   createServer((req, res) => {
