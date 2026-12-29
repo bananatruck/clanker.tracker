@@ -12,8 +12,8 @@
  * a fabricated employment date on a real job application is a far worse
  * outcome than an empty box the user fills in during review.
  */
-import { ask, BudgetExhaustedError } from '@/lib/llm';
-import type { JsonSchema } from '@/lib/llm/types';
+import { askBackground } from '@/lib/db/messages';
+import type { JsonSchema, LlmResult } from '@/lib/llm/types';
 import type { FillContext } from './labels';
 import type { BatchModel } from './resolve';
 import type { HarvestedField } from './types';
@@ -106,16 +106,22 @@ export const batchModel: BatchModel = {
   async answer(fields, ctx) {
     if (fields.length === 0) return {};
 
-    const { data } = await ask<Record<string, string>>({
-      system: SYSTEM,
-      prompt: [
-        profileDigest(ctx),
-        '',
-        'FIELDS TO ANSWER',
-        fieldList(fields),
-      ].join('\n'),
-      schema: schemaFor(fields),
-      maxTokens: 2048,
+    // Asked from the worker, not fetched from here. This runs in the job
+    // board's tab, where a request carries the board's origin: a local Ollama
+    // refuses it, and the key would have to be read into that tab to send it.
+    const { data } = await askBackground<LlmResult<Record<string, string>>>({
+      type: 'llm:ask',
+      request: {
+        system: SYSTEM,
+        prompt: [
+          profileDigest(ctx),
+          '',
+          'FIELDS TO ANSWER',
+          fieldList(fields),
+        ].join('\n'),
+        schema: schemaFor(fields),
+        maxTokens: 2048,
+      },
     });
 
     // Trust nothing: keep only keys we asked about, and only strings.
@@ -127,9 +133,3 @@ export const batchModel: BatchModel = {
     return out;
   },
 };
-
-/**
- * The chain treats a throw as "degrade to review". Re-exported so callers can
- * tell a spent budget from a genuine provider failure when reporting to the user.
- */
-export { BudgetExhaustedError };

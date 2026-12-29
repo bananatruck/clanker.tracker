@@ -16,6 +16,7 @@ import {
 import { levelFromDp, tierForLevel } from '@/lib/game/economy';
 import { barkFor } from '@/lib/game/lore';
 import { getCredentials } from '@/lib/fill/credentials';
+import { ask } from '@/lib/llm';
 import type { DbRequest, DbResponse } from '@/lib/db/messages';
 
 /**
@@ -57,6 +58,10 @@ async function handle(request: DbRequest): Promise<unknown> {
     // wall; page JavaScript has no extension API with which to request them.
     case 'account:getCredentials':
       return getCredentials();
+
+    // The key is read and spent here so it never enters a job board's tab.
+    case 'llm:ask':
+      return ask(request.request);
 
     case 'db:logApplication':
       return logApplication(request.init);
@@ -110,7 +115,7 @@ export default defineBackground(() => {
   chrome.runtime.onMessage.addListener((request: DbRequest, _sender, sendResponse) => {
     if (
       typeof request?.type !== 'string' ||
-      (!request.type.startsWith('db:') && !request.type.startsWith('account:'))
+      !/^(db|account|llm):/.test(request.type)
     ) return false;
 
     handle(request)

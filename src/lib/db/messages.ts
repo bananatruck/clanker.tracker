@@ -21,6 +21,7 @@
  * ~90kB from every page we inject into.
  */
 import type { AtsId, RunRecord } from '@/lib/fill/autosubmit';
+import type { LlmRequest } from '@/lib/llm/types';
 import type { Application } from './schema';
 
 export type DbRequest =
@@ -31,6 +32,7 @@ export type DbRequest =
   | { type: 'db:rememberAnswer'; question: string; answer: string; ats: AtsId }
   | { type: 'db:recordFillRun'; run: RunRecord }
   | { type: 'account:getCredentials' }
+  | { type: 'llm:ask'; request: LlmRequest }
   | {
       type: 'db:logApplication';
       init: Omit<Application, 'id' | 'status' | 'appliedAt' | 'updatedAt'>;

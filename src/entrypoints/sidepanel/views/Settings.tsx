@@ -188,8 +188,8 @@ export default function Settings() {
             <Meter value={budget.used / Math.max(1, budget.limit)} />
           </div>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-            The median application costs zero calls. If this number climbs fast, tiers 1–4 are
-            missing and that is a bug worth reporting.
+            A form whose questions are all known costs nothing. Answers you approve are
+            remembered, so this should climb more slowly over time.
           </p>
         </Window>
       )}
