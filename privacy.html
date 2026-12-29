@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy | clanker.tracker</title>
+<meta name="description" content="What the clanker.tracker Chrome extension stores, where it stores it, every host it can contact, what each permission is for, and how to delete your data.">
+<link rel="canonical" href="https://bananatruck.github.io/clanker.tracker/privacy.html">
+<link rel="icon" href="assets/ui/crest.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="mark" href="./"><img src="assets/ui/crest.png" alt="" width="32" height="32">clanker.tracker</a>
+  <nav aria-label="Page"><a href="./#install">Install</a> <a href="https://github.com/bananatruck/clanker.tracker">Source</a></nav>
+</header>
+<main id="main" class="prose">
+  <h1>Privacy</h1>
+  <p>clanker.tracker has no server and no account, and it sends no analytics. What you put in it stays in your Chrome profile unless you add an AI provider. This page covers the extension first, then this website. Last changed 29 December 2026.</p>
+
+  <h2>What the extension stores</h2>
+  <table>
+    <thead><tr><th scope="col">What</th><th scope="col">Where</th></tr></thead>
+    <tbody>
+      <tr><td>Your parsed resume and its text, the answers you approve on forms, scans, cover letters, writing samples, applications, fill history, game points and settings</td><td>IndexedDB in your Chrome profile, database <code>clanker.tracker</code></td></tr>
+      <tr><td>Provider key and choice, today's call count, and the job-board email and password if you save them</td><td><code>chrome.storage.local</code> in your Chrome profile</td></tr>
+    </tbody>
+  </table>
+  <p>None of it is encrypted by the extension. Someone who can use your unlocked computer can read it. It is kept until you delete it. The resume file itself is not kept, only what was read from it.</p>
+
+  <h2>Who receives anything</h2>
+  <p>The job board receives what you approve and submit, as if you had typed it. Nobody else receives anything unless you save a provider key or choose Ollama. Then two actions send data to the provider you picked:</p>
+  <ul>
+    <li><strong>Fill</strong>, when questions are left unanswered: your contact details, up to five roles with up to three bullets each, education, up to forty skills, your saved preferences, and the text of those questions.</li>
+    <li><strong>Write a letter</strong>: your name, the job title and company, the posting's requirements with the resume lines that match them, up to three writing samples, and any note you add.</li>
+  </ul>
+  <p>Testing the connection in Settings sends a short test message. The provider's own terms cover what it does with these requests.</p>
+  <table>
+    <thead><tr><th scope="col">If you choose</th><th scope="col">Requests go to</th></tr></thead>
+    <tbody>
+      <tr><td>Gemini</td><td><code>generativelanguage.googleapis.com</code></td></tr>
+      <tr><td>Anthropic</td><td><code>api.anthropic.com</code></td></tr>
+      <tr><td>OpenAI</td><td><code>api.openai.com</code></td></tr>
+      <tr><td>OpenRouter</td><td><code>openrouter.ai</code></td></tr>
+      <tr><td>Ollama</td><td><code>localhost</code>, your own machine</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What each permission is for</h2>
+  <table>
+    <thead><tr><th scope="col">Permission</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><td><code>storage</code></td><td>Saves the provider key, call count and optional sign-in.</td></tr>
+      <tr><td><code>unlimitedStorage</code></td><td>Lets the local database grow past Chrome's default limit.</td></tr>
+      <tr><td><code>sidePanel</code></td><td>Shows the extension beside the page.</td></tr>
+      <tr><td><code>activeTab</code></td><td>Reads and fills the tab you are on after you click the extension there.</td></tr>
+      <tr><td><code>scripting</code></td><td>Starts the form filler in that tab.</td></tr>
+      <tr><td>Access to <code>*.greenhouse.io</code>, <code>*.lever.co</code>, <code>*.ashbyhq.com</code>, <code>*.workable.com</code>, <code>*.myworkdayjobs.com</code> and <code>www.linkedin.com</code></td><td>Recognises an application form as the page opens and shows the badge. On LinkedIn it only runs on job pages. It looks at the page in your browser and sends nothing.</td></tr>
+      <tr><td>Access to the provider hosts in the table above</td><td>Sends the requests described there, only to the one you chose.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Deleting it</h2>
+  <p>In Settings, empty the key box to remove a provider key, and press the forget button to remove a saved sign-in. Applications, letters and samples can be deleted one at a time. Removing the extension from <code>chrome://extensions</code> deletes everything it stored.</p>
+
+  <h2>This website</h2>
+  <p>This site sets no cookies and has no analytics. It is hosted on GitHub Pages, so GitHub sees your IP address when you load it. Fonts and images come from the same host.</p>
+  <p>If you press "Run the real panel here", the demo makes a database called <code data-storage="clanker.tracker">clanker.tracker</code> and a storage key called <code data-storage="dexie-*">dexie</code> in your browser for this site, filled with made-up applications. Anything you type or upload there is added to it and stays on your device. The demo is blocked from sending requests to any other site. Pages under <code>bananatruck.github.io</code> share one browser storage area. To delete the demo's data, clear site data for <code>bananatruck.github.io</code> in your browser settings.</p>
+
+  <h2>Questions</h2>
+  <p>Open an issue on <a href="https://github.com/bananatruck/clanker.tracker/issues">GitHub</a>. Issues are public, so leave personal details out.</p>
+</main>
+<footer><p><a href="./">Back to clanker.tracker</a></p></footer>
+</body>
+</html>

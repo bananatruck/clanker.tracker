@@ -1,0 +1,153 @@
+/*
+ * The page walks through the game's five acts. Each section stands on one
+ * act's ground colour, under that act's painted backdrop.
+ */
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('fonts/pixelify-sans.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --ink: #15210f;
+  --chalk: #fffaf0;
+  --gold: #ffc22e;
+  --display: 'Pixelify Sans', ui-monospace, monospace;
+  --body: 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; font: 1.0625rem/1.6 var(--body); color: var(--chalk); background: #7d5533; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+a:hover { text-decoration-color: var(--gold); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; box-shadow: 0 0 0 3px var(--ink); }
+.skip { position: absolute; left: -999rem; z-index: 5; background: var(--chalk); color: var(--ink); padding: 0.75rem 1rem; }
+.skip:focus { left: 0.5rem; top: 0.5rem; }
+
+h1, h2, h3 { font-family: var(--display); line-height: 1.12; text-wrap: balance; margin: 0; }
+/* This face draws its fi ligature as something close to an A. */
+h1, h2, h3, caption, .mark, .button { font-variant-ligatures: none; }
+h1 { font-size: clamp(2.35rem, 5vw, 4rem); font-weight: 700; }
+h2 { font-size: clamp(1.9rem, 3.4vw, 2.75rem); font-weight: 600; margin-bottom: 1.25rem; }
+h3 { font-size: 1.4rem; font-weight: 600; }
+p, li { max-width: 62ch; }
+p { margin: 0 0 1rem; text-wrap: pretty; }
+code { font: 0.9em/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+
+.top {
+  position: absolute; inset: 0 0 auto; z-index: 2; color: var(--ink); background: #5ba0dc;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 1.5rem;
+  max-width: 76rem; margin: auto; padding: 1rem 1.25rem;
+}
+.mark { display: flex; align-items: center; gap: 0.6rem; font: 600 1.35rem/1 var(--display); text-decoration: none; }
+.top nav { display: flex; gap: 1.25rem; font-weight: 600; }
+.top nav a { padding: 0.4rem 0; }
+
+.button {
+  display: inline-block; border: 0; cursor: pointer; text-decoration: none; text-align: center;
+  font: 600 1.2rem/1.1 var(--display); color: var(--ink); background: var(--gold);
+  padding: 0.85rem 1.2rem 0.95rem; box-shadow: inset 0 -5px 0 #c98512, 0 0 0 4px var(--ink);
+}
+.button:hover { background: #ffd35f; }
+.button:active { box-shadow: inset 0 3px 0 #c98512, 0 0 0 4px var(--ink); }
+
+/* ------------------------------------------------------------------ acts */
+
+.act { background: var(--ground); }
+.act:not(.meadow)::before {
+  content: ''; display: block; height: clamp(150px, 17vw, 250px);
+  background: var(--scene) center 42% / cover; image-rendering: pixelated;
+}
+/* The text stands in open sky, so the horizon is pushed down past it. */
+.meadow {
+  --ground: #437f33; --sky: 25rem;
+  background:
+    linear-gradient(#5ba0dc, #5ba0dc) top / 100% calc(var(--sky) + 2px) no-repeat,
+    var(--ground) url('assets/backdrops/squire.png') center var(--sky) / max(100%, 1100px) auto no-repeat;
+  image-rendering: pixelated;
+}
+.river { --ground: #38652f; --scene: url('assets/backdrops/knight-errant.png'); }
+.dust { --ground: #6b4d2c; --scene: url('assets/backdrops/warlord.png'); }
+.waste { --ground: #3c3d42; --scene: url('assets/backdrops/devastator.png'); }
+.hall { --ground: #6b4729; --scene: url('assets/backdrops/ascendant.png'); }
+
+.wrap { max-width: 76rem; margin: auto; padding: 3rem 1.25rem 5rem; }
+.split { display: grid; gap: 2.5rem 5rem; }
+.split > * { min-width: 0; }
+
+.hero { position: relative; max-width: 76rem; margin: auto; padding: 6.5rem 1.25rem 3rem; display: grid; gap: 2.5rem; color: var(--ink); }
+.pitch p { font-size: 1.2rem; }
+.pitch h1 { margin-bottom: 1.25rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin: 1.75rem 0 0; }
+.actions .plain { font-weight: 600; }
+
+.panel {
+  position: relative; width: 100%; max-width: 420px; height: 640px; overflow: hidden;
+  background: #0b281a; box-shadow: 0 0 0 4px var(--ink), 10px 10px 0 4px rgb(21 33 15 / 35%);
+}
+.panel img { width: 100%; image-rendering: auto; }
+.panel .button { position: absolute; left: 50%; bottom: 1.5rem; translate: -50% 0; width: max-content; max-width: calc(100% - 2rem); }
+.panel iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--chalk); }
+.knight { display: none; }
+
+.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
+.steps li { counter-increment: step; position: relative; padding: 0 0 2rem 4rem; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -0.15rem;
+  width: 2.5rem; font: 700 2.4rem/1 var(--display); color: var(--gold);
+}
+.steps h3 { margin-bottom: 0.4rem; }
+.steps p { margin: 0; }
+
+.sheet { margin: 0; max-width: 420px; }
+.sheet img { box-shadow: 0 0 0 4px var(--ink); max-height: 46rem; object-fit: cover; object-position: top; width: 100%; }
+.sheet figcaption { margin-top: 1rem; font-size: 0.95rem; }
+
+table { width: 100%; border-collapse: collapse; text-align: left; }
+caption { text-align: left; font: 600 1.4rem/1.2 var(--display); padding-bottom: 0.75rem; }
+th, td { padding: 0.65rem 1rem 0.65rem 0; border-bottom: 2px solid rgb(255 250 240 / 22%); vertical-align: top; }
+.waste td:last-child, .waste th:last-child { padding-right: 0; }
+.waste td:nth-child(3) { font: 600 1.3rem/1.2 var(--display); color: var(--gold); }
+
+.numbered, .hall ul { padding-left: 1.3rem; margin: 0 0 1.25rem; }
+.numbered li, .hall ul li { margin-bottom: 0.6rem; }
+details { margin-top: 1.5rem; }
+summary { cursor: pointer; font-weight: 600; padding: 0.4rem 0; }
+pre { overflow-x: auto; margin: 0.5rem 0 0; padding: 1rem; background: #20140a; }
+
+footer { background: #20140a; padding: 2rem 1.25rem 2.5rem; }
+footer p { max-width: 73.5rem; margin: 0 auto 0.5rem; }
+footer p:first-child a { margin-right: 1.5rem; }
+
+@media (max-width: 759px) { .panel, .sheet { margin-inline: auto; } }
+@media (min-width: 760px) {
+  .meadow { --sky: 21rem; }
+  .hero { grid-template-columns: 1fr 340px; gap: 2.5rem; padding-bottom: 4rem; }
+  .split { grid-template-columns: 1fr 340px; gap: 2.5rem; }
+}
+@media (min-width: 1040px) {
+  .meadow { --sky: 13rem; }
+  .hero { grid-template-columns: 1fr 420px; gap: 5rem; padding-bottom: 5rem; min-height: 860px; }
+  .split { grid-template-columns: 1fr 420px; gap: 5rem; }
+  .split.even { grid-template-columns: 1fr 1fr; }
+  .knight { display: block; position: absolute; width: 160px; right: 480px; bottom: 5rem; image-rendering: pixelated; }
+}
+
+/* ----------------------------------------------------------- privacy page */
+
+.doc { background: var(--chalk); color: var(--ink); }
+.doc .top { position: static; background: none; }
+.prose { max-width: 50rem; margin: auto; padding: 2rem 1.25rem 4rem; }
+.prose h1 { margin-bottom: 1.25rem; }
+.prose h2 { font-size: 1.75rem; margin: 2.75rem 0 0.9rem; }
+.prose table { margin-bottom: 1.25rem; }
+.prose th, .prose td { border-color: rgb(21 33 15 / 20%); }
+.prose td:first-child { width: 45%; }
+.doc footer { color: var(--chalk); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

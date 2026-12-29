@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job application autofill for Chrome, local and open source | clanker.tracker</title>
+<meta name="description" content="A free Chrome extension that fills job applications from your resume, scans the posting for gaps and tracks what you sent. Your data stays in your browser. No account.">
+<link rel="canonical" href="https://bananatruck.github.io/clanker.tracker/">
+<meta name="theme-color" content="#5ba0dc">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bananatruck.github.io/clanker.tracker/">
+<meta property="og:title" content="clanker.tracker: fill job applications from your resume">
+<meta property="og:description" content="A free, local-first Chrome extension. It fills the form, you review every answer, and it keeps the tracker. Also a small RPG.">
+<meta property="og:image" content="https://bananatruck.github.io/clanker.tracker/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The clanker.tracker side panel standing in a pixel-art meadow beside a small knight.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/ui/crest.png" type="image/png">
+<link rel="preload" href="fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "clanker.tracker",
+  "applicationCategory": "BrowserApplication",
+  "operatingSystem": "Chrome on desktop",
+  "description": "Chrome extension that parses a resume, scans it against a job posting, fills the application form for review, and tracks applications locally.",
+  "url": "https://bananatruck.github.io/clanker.tracker/",
+  "downloadUrl": "https://github.com/bananatruck/clanker.tracker/releases/latest",
+  "license": "https://github.com/bananatruck/clanker.tracker/blob/main/LICENSE",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Keshav Jindal", "url": "https://github.com/bananatruck" }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="mark" href="./"><img src="assets/ui/crest.png" alt="" width="32" height="32">clanker.tracker</a>
+  <nav aria-label="Page">
+    <a href="#flow">How it works</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/bananatruck/clanker.tracker">Source</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="act meadow">
+    <div class="hero">
+      <div class="pitch">
+        <h1>Fill the job application. Keep your resume to yourself.</h1>
+        <p>clanker.tracker is a free Chrome extension for people sending a lot of applications. It reads your resume on your machine, fills the form, shows you every answer before it lands, and keeps the spreadsheet.</p>
+        <p class="actions">
+          <a class="button" href="https://github.com/bananatruck/clanker.tracker/releases/latest">Download the extension</a>
+          <a class="plain" href="#install">How to load it</a>
+        </p>
+      </div>
+      <div class="panel" id="panel">
+        <img src="assets/demo/tracker-table.png" alt="The tracker in the side panel: fourteen sample applications with company, position, status and date." width="840" height="1940">
+        <button class="button" type="button" id="run">Run the real panel here</button>
+      </div>
+      <img class="knight" src="assets/sprites/icons/khlaude.png" alt="" width="64" height="64">
+    </div>
+  </section>
+
+  <section class="act river" id="flow">
+    <div class="wrap split">
+      <div>
+        <h2>One application, start to finish</h2>
+        <ol class="steps">
+          <li><h3>Read the posting</h3><p>Scan pulls the job description off the page you are on and pairs each requirement with a line from your resume, or names it as a gap. No model is involved.</p></li>
+          <li><h3>Press Fill</h3><p>It works through the form cheapest first: the board's own field names, answers you gave before, a table of common labels, then close spellings.</p></li>
+          <li><h3>Check every answer</h3><p>The review sheet lists each field with where its answer came from. Fields it cannot answer from your data stay empty and say so. Fix one and it is remembered.</p></li>
+          <li><h3>Submit it yourself</h3><p>The extension never presses submit. When you do, the application is logged with the company, role, link and what it cost.</p></li>
+        </ol>
+      </div>
+      <figure class="sheet">
+        <img src="assets/demo/overlay.png" alt="The review sheet over an application form. Each field shows its answer and a source such as site adapter, answer memory or model. Salary and referrer are empty and marked as needing you." width="840" height="2506" loading="lazy">
+        <figcaption>The review sheet, from the built extension with sample data.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="act dust">
+    <div class="wrap">
+      <h2>What it costs to run</h2>
+      <div class="split even">
+        <div>
+          <p>Nothing, unless you add a key. Filling, scanning and tracking all work with no AI provider at all. Without a key, open questions are simply left for you.</p>
+          <p>If you do add one, everything still unanswered on a form goes out as a single request, and each cover letter is one more. You can use Gemini, Anthropic, OpenAI, OpenRouter, or Ollama on your own machine. The tracker shows the median number of calls your own applications took.</p>
+        </div>
+        <div>
+          <h3>Where it fills</h3>
+          <p>Greenhouse, Lever, Ashby, Workable, Workday and LinkedIn job pages are recognised as you open them. On any other careers page, press Fill and it gets access to that one tab. SmartRecruiters, iCIMS and Jobvite forms are recognised there too.</p>
+          <p>Field maps were built from each vendor's published naming and tested on sample forms. Boards change, and when a map goes stale the later steps take over.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="act waste">
+    <div class="wrap split even">
+      <div>
+        <h2>And then you raze a village</h2>
+        <p>Job hunting pays nothing for weeks, so the tracker is also an idle game. You are Sir Khums Alaude, sent to destroy a dynasty that turns out to be poor people. The ground you are standing on in this page is the game's five acts.</p>
+        <p>Points only come from real work. There is no daily bonus and no streak, and nothing decays when you stop.</p>
+      </div>
+      <table>
+        <caption>What each deed pays</caption>
+        <thead><tr><th scope="col">You did</th><th scope="col">In the game</th><th scope="col">Points</th></tr></thead>
+        <tbody>
+          <tr><td>Researched a row</td><td>1 home razed</td><td>1</td></tr>
+          <tr><td>Sent an application</td><td>2 homes razed</td><td>2</td></tr>
+          <tr><td>Finished an online assessment</td><td>1 village taken</td><td>30</td></tr>
+          <tr><td>Got an interview</td><td>1 river dried</td><td>100</td></tr>
+          <tr><td>Accepted an offer</td><td colspan="2">The ending</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="act hall" id="install">
+    <div class="wrap split even">
+      <div>
+        <h2>Install it</h2>
+        <p>It is not on the Chrome Web Store yet, so you load it by hand. It stays loaded after a restart.</p>
+        <ol class="numbered">
+          <li><a href="https://github.com/bananatruck/clanker.tracker/releases/latest">Download the latest release</a> and unzip it.</li>
+          <li>Open <code>chrome://extensions</code> and turn on Developer mode.</li>
+          <li>Press Load unpacked and pick the unzipped folder.</li>
+        </ol>
+        <p>Setup opens by itself and asks for a resume as PDF, DOCX, TXT or Markdown.</p>
+        <details>
+          <summary>Build it from source</summary>
+          <pre tabindex="0"><code>git clone https://github.com/bananatruck/clanker.tracker
+cd clanker.tracker
+pnpm install
+pnpm build   # then load .output/chrome-mv3</code></pre>
+        </details>
+      </div>
+      <div>
+        <h2>What it does not do</h2>
+        <ul>
+          <li>It does not attach your resume file. Every form still needs that one upload from you.</li>
+          <li>It does not follow a form across several pages. Press Fill again on each one.</li>
+          <li>It does not create accounts for you. It can type your saved sign-in, and you press the button.</li>
+          <li>It does not back up your data. Export a CSV of the tracker before you remove the extension.</li>
+          <li>A saved job-board password is not encrypted on disk. Leave it out if that worries you.</li>
+        </ul>
+        <p>The <a href="privacy.html">privacy page</a> lists every permission and every host it can contact.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><a href="privacy.html">Privacy</a> <a href="https://github.com/bananatruck/clanker.tracker/issues">Report a problem</a> <a href="https://github.com/bananatruck/clanker.tracker/blob/main/LICENSE">MIT licence</a></p>
+  <p>Made by <a href="https://github.com/bananatruck">Keshav Jindal</a>. Not affiliated with any job board or model provider.</p>
+</footer>
+
+<script>
+  document.getElementById('run').addEventListener('click', () => {
+    const frame = document.createElement('iframe');
+    frame.src = 'demo/sidepanel.html#/demo';
+    frame.title = 'clanker.tracker side panel, running with sample data';
+    document.getElementById('panel').replaceChildren(frame);
+    frame.focus();
+  });
+</script>
+</body>
+</html>
