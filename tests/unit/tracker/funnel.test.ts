@@ -98,6 +98,36 @@ describe('identifying the posting', () => {
     expect(got.role).toBe('Staff Designer');
   });
 
+  it('reads Greenhouse\'s own title, "Job Application for X at Y"', () => {
+    expect(
+      identifyPosting({
+        host: 'boards.greenhouse.io',
+        title: 'Job Application for Platform Engineer at Acme Storage',
+        url: 'https://boards.greenhouse.io/acmestorage/jobs/1',
+      }),
+    ).toEqual({ company: 'Acme Storage', role: 'Platform Engineer' });
+  });
+
+  it('does not take the current Greenhouse host for a company called Job Boards', () => {
+    expect(
+      identifyPosting({
+        host: 'job-boards.greenhouse.io',
+        title: 'Platform Engineer',
+        url: 'https://job-boards.greenhouse.io/acme/jobs/1',
+      }).company,
+    ).toBe('Acme');
+  });
+
+  it('reads the employer out of a LinkedIn title', () => {
+    expect(
+      identifyPosting({
+        host: 'www.linkedin.com',
+        title: 'Platform Engineer | Acme | LinkedIn',
+        url: 'https://www.linkedin.com/jobs/view/1',
+      }),
+    ).toEqual({ company: 'Acme', role: 'Platform Engineer' });
+  });
+
   it('never throws on a page it cannot read', () => {
     expect(() => identifyPosting({ host: '', title: '', url: '' })).not.toThrow();
     expect(identifyPosting({ host: '', title: '', url: '' }).company).toBe('');

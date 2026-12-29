@@ -149,7 +149,7 @@ export function identifyPosting(opts: {
   const pathSlug = opts.url.split('/').filter(Boolean)[2] ?? '';
 
   const rawCompany =
-    vendor && sub && !['boards', 'jobs', 'apply', 'www', 'careers'].includes(sub)
+    vendor && sub && !['boards', 'job-boards', 'jobs', 'apply', 'www', 'careers'].includes(sub)
       ? sub
       : vendor
         ? pathSlug
@@ -157,7 +157,16 @@ export function identifyPosting(opts: {
 
   // Page titles are near-universally "Role - Company" or "Company - Role".
   const title = opts.title.replace(/\s+/g, ' ').trim();
-  const role = title.split(/\s+[-–|]\s+/)[0] ?? '';
+
+  // Two boards whose own title format names both, more reliably than the URL.
+  const greenhouse = /^Job Application for (.+) at (.+)$/.exec(title);
+  if (greenhouse) return { role: greenhouse[1]!.slice(0, 120), company: greenhouse[2]! };
+
+  const parts = title.split(/\s+[-–|]\s+/);
+  const role = parts[0] ?? '';
+  if (host.endsWith('linkedin.com')) {
+    return { role: role.slice(0, 120), company: parts.length > 2 ? parts.at(-2)! : '' };
+  }
 
   return { company: titleCase(rawCompany), role: role.slice(0, 120) };
 }
