@@ -5,12 +5,12 @@
  *
  * Fails if any page contacts a host, sets a cookie, or writes a storage key or
  * database that privacy.html does not list (data-host, data-cookie,
- * data-storage). Also checks the head tags, images, links, and that nothing
- * scrolls sideways at 360, 768 and 1440 px. Needs Chrome; no packages.
+ * data-storage). Also checks the head tags, images, links, contrast, and that
+ * nothing scrolls sideways at 360, 768 and 1440 px. Needs Chrome; no packages.
  */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 
@@ -75,7 +75,8 @@ ws.addEventListener('message', ({ data }) => {
   if (!message.id) return onEvent(message);
   const { done, lost } = pending.get(message.id);
   pending.delete(message.id);
-  message.error ? lost(new Error(message.error.message)) : done(message.result);
+  if (message.error) lost(new Error(message.error.message));
+  else done(message.result);
 });
 const send = (method, params = {}, sessionId) =>
   new Promise((done, lost) => {
@@ -100,6 +101,40 @@ const STORAGE = `(async () => [
   ...Object.keys(localStorage), ...Object.keys(sessionStorage),
   ...(await indexedDB.databases()).map((d) => d.name), ...(await caches.keys()),
 ])()`;
+
+// WCAG 1.4.3 for text on plain colours. Text over a picture is left to the eye.
+const CONTRAST = `(() => {
+  const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const parse = (colour) => {
+    paint.clearRect(0, 0, 1, 1); paint.fillStyle = colour; paint.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = paint.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255];
+  };
+  const blend = (top, under) => under.map((v, i) => top[i] * top[3] + v * (1 - top[3]));
+  const behind = (el) => {
+    if (!el) return [255, 255, 255];
+    const style = getComputedStyle(el);
+    if (style.backgroundImage !== 'none') return null;
+    const colour = parse(style.backgroundColor);
+    if (colour[3] === 1) return colour.slice(0, 3);
+    const under = behind(el.parentElement);
+    return under && blend(colour, under);
+  };
+  const light = (rgb) => { const [r, g, b] = rgb.map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const low = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    if (!el.checkVisibility({ opacityProperty: true }) || el.closest('[aria-hidden=true], :disabled, svg')) continue;
+    const text = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+    const under = text && behind(el);
+    if (!under) continue;
+    const style = getComputedStyle(el), size = parseFloat(style.fontSize);
+    const [a, b] = [light(blend(parse(style.color), under)), light(under)].sort((x, y) => y - x);
+    const ratio = (a + 0.05) / (b + 0.05);
+    if (ratio < (size >= 24 || (size >= 18.66 && style.fontWeight >= 700) ? 3 : 4.5))
+      low.push(ratio.toFixed(2) + ':1 on "' + text.slice(0, 40) + '"');
+  }
+  return low;
+})()`;
 
 const titles = new Map();
 for (const page of pages) {
@@ -131,6 +166,8 @@ for (const page of pages) {
     const over = await run('document.documentElement.scrollWidth - innerWidth');
     if (over > 0) fail(name, `scrolls ${over}px sideways at ${width}px`);
   }
+
+  for (const line of await run(CONTRAST)) fail(name, `contrast ${line}`);
 
   const head = await run(HEAD);
   if (head.h1 !== 1) fail(name, `${head.h1} h1 elements`);

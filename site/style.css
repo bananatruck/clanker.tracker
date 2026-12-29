@@ -38,7 +38,7 @@ p { margin: 0 0 1rem; text-wrap: pretty; }
 code { font: 0.9em/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 
 .top {
-  position: absolute; inset: 0 0 auto; z-index: 2; color: var(--ink);
+  position: absolute; inset: 0 0 auto; z-index: 2; color: var(--ink); background: #5ba0dc;
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 1.5rem;
   max-width: 76rem; margin: auto; padding: 1rem 1.25rem;
 }
@@ -139,7 +139,7 @@ footer p:first-child a { margin-right: 1.5rem; }
 /* ----------------------------------------------------------- privacy page */
 
 .doc { background: var(--chalk); color: var(--ink); }
-.doc .top { position: static; }
+.doc .top { position: static; background: none; }
 .prose { max-width: 50rem; margin: auto; padding: 2rem 1.25rem 4rem; }
 .prose h1 { margin-bottom: 1.25rem; }
 .prose h2 { font-size: 1.75rem; margin: 2.75rem 0 0.9rem; }
